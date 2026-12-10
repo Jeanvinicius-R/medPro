@@ -1,0 +1,25 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Variáveis de ambiente
+.env
+
+# IDEs
+.idea
+*.iws
+*.iml
+*.ipr
+.vscode/
+.classpath
+.project
+.settings
+.factorypath
+.apt_generated
+.sts4-cache
+
+# Sistema
+Thumbs.db
+.DS_Store
+
+# Contexto local do assistente
+CLAUDE.md
