@@ -13,7 +13,9 @@ public interface ConsultaRepository extends JpaRepository<Consulta, Long> {
     boolean existsByPacienteIdAndDataBetweenAndMotivoCancelamentoIsNull(
             Long idPaciente, LocalDateTime inicio, LocalDateTime fim);
 
-    boolean existsByMedicoIdAndDataAndMotivoCancelamentoIsNull(Long idMedico, LocalDateTime data);
+    // After e Before são exclusivos: uma consulta exatamente 1 hora antes ou depois não conflita
+    boolean existsByMedicoIdAndDataAfterAndDataBeforeAndMotivoCancelamentoIsNull(
+            Long idMedico, LocalDateTime depoisDe, LocalDateTime antesDe);
 
     // Carrega médico e paciente na mesma consulta SQL da página
     @Override

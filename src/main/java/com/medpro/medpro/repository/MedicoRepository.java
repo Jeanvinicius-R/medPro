@@ -12,17 +12,19 @@ public interface MedicoRepository extends JpaRepository<Medico, Long> {
 
     Page<Medico> findAllByAtivoTrue(Pageable paginacao);
 
-    // Médico ativo e sem consulta não cancelada na data/hora, sorteado pelo PostgreSQL
+    // Médico ativo e sem consulta não cancelada que comece dentro do intervalo (limites excluídos),
+    // sorteado pelo PostgreSQL
     @Query(value = """
             select m.* from medicos m
             where m.ativo
               and not exists (
                   select 1 from consultas c
                   where c.medico_id = m.id
-                    and c.data = :data
+                    and c.data > :depoisDe
+                    and c.data < :antesDe
                     and c.motivo_cancelamento is null)
             order by random()
             limit 1
             """, nativeQuery = true)
-    Medico escolherMedicoAleatorioLivreNaData(LocalDateTime data);
+    Medico escolherMedicoAleatorioLivre(LocalDateTime depoisDe, LocalDateTime antesDe);
 }

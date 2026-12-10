@@ -10,6 +10,8 @@ import com.medpro.medpro.model.entity.Medico;
 import com.medpro.medpro.model.entity.Paciente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -32,6 +34,9 @@ class MedicoRepositoryTest {
     private MedicoRepository repository;
 
     @Autowired
+    private ConsultaRepository consultaRepository;
+
+    @Autowired
     private TestEntityManager em;
 
     @BeforeEach
@@ -50,7 +55,7 @@ class MedicoRepositoryTest {
         em.flush();
 
         for (int i = 0; i < 30; i++) {
-            assertThat(repository.escolherMedicoAleatorioLivreNaData(DATA)).isEqualTo(livre);
+            assertThat(sortear(DATA)).isEqualTo(livre);
         }
     }
 
@@ -59,7 +64,7 @@ class MedicoRepositoryTest {
         consulta(medico("ocupado@teste.com", "900001"), null);
         em.flush();
 
-        assertThat(repository.escolherMedicoAleatorioLivreNaData(DATA)).isNull();
+        assertThat(sortear(DATA)).isNull();
     }
 
     @Test
@@ -68,7 +73,40 @@ class MedicoRepositoryTest {
         consulta(medico, MotivoCancelamento.OUTROS);
         em.flush();
 
-        assertThat(repository.escolherMedicoAleatorioLivreNaData(DATA)).isEqualTo(medico);
+        assertThat(sortear(DATA)).isEqualTo(medico);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"09:30:00", "10:30:00"})
+    void medicoComConsultaSobrepostaNaoEEscolhido(String horario) {
+        var medico = medico("ocupado@teste.com", "900001");
+        consulta(medico, null);
+        em.flush();
+
+        var pedido = LocalDateTime.parse("2040-03-05T" + horario);
+        assertThat(sortear(pedido)).isNull();
+        assertThat(ocupado(medico, pedido)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"09:00:00", "11:00:00"})
+    void medicoLivreUmaHoraAntesOuDepois(String horario) {
+        var medico = medico("livre@teste.com", "900001");
+        consulta(medico, null);
+        em.flush();
+
+        var pedido = LocalDateTime.parse("2040-03-05T" + horario);
+        assertThat(sortear(pedido)).isEqualTo(medico);
+        assertThat(ocupado(medico, pedido)).isFalse();
+    }
+
+    private Medico sortear(LocalDateTime data) {
+        return repository.escolherMedicoAleatorioLivre(data.minus(Consulta.DURACAO), data.plus(Consulta.DURACAO));
+    }
+
+    private boolean ocupado(Medico medico, LocalDateTime data) {
+        return consultaRepository.existsByMedicoIdAndDataAfterAndDataBeforeAndMotivoCancelamentoIsNull(
+                medico.getId(), data.minus(Consulta.DURACAO), data.plus(Consulta.DURACAO));
     }
 
     private Medico medico(String email, String crm) {

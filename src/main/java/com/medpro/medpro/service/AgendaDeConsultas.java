@@ -68,7 +68,8 @@ public class AgendaDeConsultas {
         if (dados.idMedico() != null) {
             return medicoRepository.getReferenceById(dados.idMedico());
         }
-        var medico = medicoRepository.escolherMedicoAleatorioLivreNaData(dados.data());
+        var medico = medicoRepository.escolherMedicoAleatorioLivre(
+                dados.data().minus(Consulta.DURACAO), dados.data().plus(Consulta.DURACAO));
         if (medico == null) {
             throw new ValidacaoException("Nenhum médico disponível nesta data/hora");
         }

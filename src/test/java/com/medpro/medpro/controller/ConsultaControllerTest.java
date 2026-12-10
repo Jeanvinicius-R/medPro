@@ -4,9 +4,13 @@ import com.medpro.medpro.infra.exception.ValidacaoException;
 import com.medpro.medpro.infra.security.SecurityConfigurations;
 import com.medpro.medpro.infra.security.TokenService;
 import com.medpro.medpro.model.dto.DadosDetalhamentoConsulta;
+import com.medpro.medpro.model.entity.Consulta;
+import com.medpro.medpro.model.entity.Medico;
+import com.medpro.medpro.model.entity.Paciente;
 import com.medpro.medpro.repository.ConsultaRepository;
 import com.medpro.medpro.repository.UsuarioRepository;
 import com.medpro.medpro.service.AgendaDeConsultas;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -19,8 +23,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -86,5 +92,33 @@ class ConsultaControllerTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().string(""));
         verifyNoInteractions(agenda);
+    }
+
+    @Test
+    @WithMockUser
+    void detalhamentoRetorna200() throws Exception {
+        var medico = mock(Medico.class);
+        when(medico.getId()).thenReturn(2L);
+        var paciente = mock(Paciente.class);
+        when(paciente.getId()).thenReturn(1L);
+        when(consultaRepository.getReferenceById(7L)).thenReturn(
+                new Consulta(7L, medico, paciente, LocalDateTime.parse("2040-03-05T10:00:00"), null));
+
+        mvc.perform(get("/consultas/7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.idMedico").value(2))
+                .andExpect(jsonPath("$.idPaciente").value(1))
+                .andExpect(jsonPath("$.data").value("2040-03-05T10:00:00"));
+    }
+
+    @Test
+    @WithMockUser
+    void consultaInexistenteRetorna404SemCorpo() throws Exception {
+        when(consultaRepository.getReferenceById(99L)).thenThrow(new EntityNotFoundException());
+
+        mvc.perform(get("/consultas/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(""));
     }
 }

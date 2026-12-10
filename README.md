@@ -72,6 +72,7 @@ Resposta 200:
 | POST | `/consultas` | Agendar consulta | 201 + `Location` |
 | DELETE | `/consultas` | Cancelar consulta | 204 |
 | GET | `/consultas` | Listar consultas | 200 |
+| GET | `/consultas/{id}` | Detalhar consulta | 200 |
 
 As listagens são paginadas (10 por página). Médicos e pacientes vêm ordenados por nome, consultas por data. Aceitam `?page=`, `?size=` e `?sort=`.
 
@@ -174,6 +175,8 @@ Resposta 201:
 { "id": 1, "idMedico": 1, "idPaciente": 1, "data": "2027-03-15T10:00:00" }
 ```
 
+`GET /consultas/{id}` (o endereço enviado no `Location`) responde 200 com o mesmo corpo do agendamento, ou 404 se a consulta não existir.
+
 `DELETE /consultas`. Motivos: `PACIENTE_DESISTIU`, `MEDICO_CANCELOU`, `OUTROS`. Responde 204.
 
 ```json
@@ -206,7 +209,7 @@ Agendamento:
 - Antecedência mínima de 30 minutos.
 - Paciente e médico precisam estar ativos.
 - No máximo uma consulta por dia para cada paciente.
-- O médico não pode ter duas consultas na mesma data e hora.
+- O médico não pode ter consultas sobrepostas: como cada uma dura 1 hora, não pode haver outra começando menos de 1 hora antes ou depois. Com uma consulta às 10:00, 09:30 e 10:30 são recusados; 09:00 e 11:00 são aceitos. O sorteio segue a mesma regra.
 - Sem médico livre, a API responde "Nenhum médico disponível nesta data/hora".
 
 Cancelamento:
@@ -224,7 +227,11 @@ Cancelamento:
 | Login ou senha errados | 401 | `{"mensagem":"Login ou senha inválidos"}` |
 | Token inválido ou expirado | 401 | `{"mensagem":"Token JWT inválido ou expirado!"}` |
 | Sem token | 401 | vazio |
-| Id inexistente de médico ou paciente | 404 | vazio |
+| Id inexistente de médico, paciente ou consulta | 404 | vazio |
+
+## Limitação conhecida
+
+As regras de agendamento são conferidas pela aplicação, sem trava nem restrição no banco. Duas requisições feitas exatamente ao mesmo tempo podem passar pela conferência e gravar consultas conflitantes.
 
 ## Testar com o Insomnia
 

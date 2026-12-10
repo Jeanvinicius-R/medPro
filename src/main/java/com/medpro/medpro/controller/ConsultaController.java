@@ -14,6 +14,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +37,12 @@ public class ConsultaController {
         var consulta = agenda.agendar(dados);
         var uri = uriBuilder.path("/consultas/{id}").buildAndExpand(consulta.id()).toUri();
         return ResponseEntity.created(uri).body(consulta);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<DadosDetalhamentoConsulta> detalhar(@PathVariable Long id) {
+        var consulta = repository.getReferenceById(id);
+        return ResponseEntity.ok(new DadosDetalhamentoConsulta(consulta));
     }
 
     @DeleteMapping

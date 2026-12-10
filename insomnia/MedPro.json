@@ -40,6 +40,7 @@
         "data_mesmo_dia": "2027-03-15T15:00:00",
         "data_domingo": "2027-03-21T10:00:00",
         "data_fora_horario": "2027-03-16T20:00:00",
+        "data_sobreposta": "2027-03-15T10:30:00",
         "data_livre": "2027-03-17T10:00:00",
         "data_lotada": "2027-03-18T10:00:00",
         "data_antecedencia": "2027-03-15T10:00:00",
@@ -712,10 +713,46 @@
       "_id": "req_028",
       "_type": "request",
       "parentId": "fld_consultas",
+      "name": "Detalhar consulta → 200",
+      "method": "GET",
+      "url": "{{ base_url }}/consultas/{{ id_consulta }}",
+      "metaSortKey": 32,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_029",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Consulta inexistente → 404",
+      "method": "GET",
+      "url": "{{ base_url }}/consultas/999999",
+      "metaSortKey": 33,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_030",
+      "_type": "request",
+      "parentId": "fld_consultas",
       "name": "Agendar sem médico (sorteio) → 201",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 32,
+      "metaSortKey": 34,
       "parameters": [],
       "headers": [
         {
@@ -735,13 +772,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_029",
+      "_id": "req_031",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: domingo → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 33,
+      "metaSortKey": 35,
       "parameters": [],
       "headers": [
         {
@@ -761,13 +798,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_030",
+      "_id": "req_032",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: fora do horário → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 34,
+      "metaSortKey": 36,
       "parameters": [],
       "headers": [
         {
@@ -787,13 +824,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_031",
+      "_id": "req_033",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: antecedência de 30 min → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 35,
+      "metaSortKey": 37,
       "parameters": [],
       "headers": [
         {
@@ -815,13 +852,13 @@
       "description": "Usa a data de agora + 10 minutos. Fora do horário da clínica, a resposta é 400 pela regra de horário de funcionamento."
     },
     {
-      "_id": "req_032",
+      "_id": "req_034",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: paciente já tem consulta no dia → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 36,
+      "metaSortKey": 38,
       "parameters": [],
       "headers": [
         {
@@ -841,13 +878,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_033",
+      "_id": "req_035",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: médico ocupado no horário → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 37,
+      "metaSortKey": 39,
       "parameters": [],
       "headers": [
         {
@@ -867,13 +904,40 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_034",
+      "_id": "req_036",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: horário sobreposto → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 40,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"idMedico\": {{ id_medico }},\n  \"data\": \"{{ data_sobreposta }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "description": "O médico tem consulta às 10:00; o pedido para 10:30 se sobrepõe."
+    },
+    {
+      "_id": "req_037",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: paciente inativo → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 38,
+      "metaSortKey": 41,
       "parameters": [],
       "headers": [
         {
@@ -893,13 +957,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_035",
+      "_id": "req_038",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: médico inativo → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 39,
+      "metaSortKey": 42,
       "parameters": [],
       "headers": [
         {
@@ -919,13 +983,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_036",
+      "_id": "req_039",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Data no passado → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 40,
+      "metaSortKey": 43,
       "parameters": [],
       "headers": [
         {
@@ -945,13 +1009,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_037",
+      "_id": "req_040",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Agendar para menos de 24h → 201",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 41,
+      "metaSortKey": 44,
       "parameters": [],
       "headers": [
         {
@@ -974,13 +1038,13 @@
       "description": "Escolhe o próximo horário válido. No sábado à noite o próximo horário fica a mais de 24h e o teste seguinte de cancelamento retorna 204."
     },
     {
-      "_id": "req_038",
+      "_id": "req_041",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Cancelar com motivo → 204",
       "method": "DELETE",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 42,
+      "metaSortKey": 45,
       "parameters": [],
       "headers": [
         {
@@ -1000,13 +1064,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_039",
+      "_id": "req_042",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: consulta já cancelada → 400",
       "method": "DELETE",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 43,
+      "metaSortKey": 46,
       "parameters": [],
       "headers": [
         {
@@ -1026,13 +1090,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_040",
+      "_id": "req_043",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Regra: cancelar com menos de 24h → 400",
       "method": "DELETE",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 44,
+      "metaSortKey": 47,
       "parameters": [],
       "headers": [
         {
@@ -1052,13 +1116,13 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_041",
+      "_id": "req_044",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Cancelar sem motivo → 400",
       "method": "DELETE",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 45,
+      "metaSortKey": 48,
       "parameters": [],
       "headers": [
         {
@@ -1078,64 +1142,12 @@
       "modified": 1796900000000
     },
     {
-      "_id": "req_042",
+      "_id": "req_045",
       "_type": "request",
       "parentId": "fld_consultas",
       "name": "Listar consultas → 200",
       "method": "GET",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 46,
-      "parameters": [],
-      "headers": [],
-      "body": {},
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ token }}"
-      },
-      "created": 1796900000000,
-      "modified": 1796900000000
-    },
-    {
-      "_id": "req_043",
-      "_type": "request",
-      "parentId": "fld_consultas",
-      "name": "Listar consultas sem token → 401",
-      "method": "GET",
-      "url": "{{ base_url }}/consultas",
-      "metaSortKey": 47,
-      "parameters": [],
-      "headers": [],
-      "body": {},
-      "authentication": {},
-      "created": 1796900000000,
-      "modified": 1796900000000
-    },
-    {
-      "_id": "req_044",
-      "_type": "request",
-      "parentId": "fld_consultas",
-      "name": "Preparar: excluir médico → 204",
-      "method": "DELETE",
-      "url": "{{ base_url }}/medicos/{{ id_medico }}",
-      "metaSortKey": 48,
-      "parameters": [],
-      "headers": [],
-      "body": {},
-      "authentication": {
-        "type": "bearer",
-        "token": "{{ token }}"
-      },
-      "created": 1796900000000,
-      "modified": 1796900000000,
-      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
-    },
-    {
-      "_id": "req_045",
-      "_type": "request",
-      "parentId": "fld_consultas",
-      "name": "Preparar: excluir segundo médico → 204",
-      "method": "DELETE",
-      "url": "{{ base_url }}/medicos/{{ id_medico_2 }}",
       "metaSortKey": 49,
       "parameters": [],
       "headers": [],
@@ -1145,17 +1157,69 @@
         "token": "{{ token }}"
       },
       "created": 1796900000000,
-      "modified": 1796900000000,
-      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
+      "modified": 1796900000000
     },
     {
       "_id": "req_046",
       "_type": "request",
       "parentId": "fld_consultas",
+      "name": "Listar consultas sem token → 401",
+      "method": "GET",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 50,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_047",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Preparar: excluir médico → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/medicos/{{ id_medico }}",
+      "metaSortKey": 51,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
+    },
+    {
+      "_id": "req_048",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Preparar: excluir segundo médico → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/medicos/{{ id_medico_2 }}",
+      "metaSortKey": 52,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
+    },
+    {
+      "_id": "req_049",
+      "_type": "request",
+      "parentId": "fld_consultas",
       "name": "Regra: nenhum médico disponível → 400",
       "method": "POST",
       "url": "{{ base_url }}/consultas",
-      "metaSortKey": 50,
+      "metaSortKey": 53,
       "parameters": [],
       "headers": [
         {
