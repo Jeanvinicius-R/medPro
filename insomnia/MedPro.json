@@ -1,0 +1,1179 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-10T10:53:20.000Z",
+  "__export_source": "medpro",
+  "resources": [
+    {
+      "_id": "wrk_medpro",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "MedPro",
+      "description": "API REST de clínica médica",
+      "scope": "collection",
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "env_medpro_base",
+      "_type": "environment",
+      "parentId": "wrk_medpro",
+      "name": "Base Environment",
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "data": {
+        "base_url": "http://localhost:8080",
+        "token": "",
+        "sufixo": "00001",
+        "email_medico": "medico1.00001@medpro.com",
+        "email_paciente": "paciente1.00001@email.com",
+        "id_medico": 1,
+        "id_medico_inativo": 2,
+        "id_medico_2": 3,
+        "id_paciente": 1,
+        "id_paciente_inativo": 2,
+        "id_paciente_2": 3,
+        "id_paciente_3": 4,
+        "id_consulta": 1,
+        "id_consulta_proxima": 3,
+        "data_consulta": "2027-03-15T10:00:00",
+        "data_mesmo_dia": "2027-03-15T15:00:00",
+        "data_domingo": "2027-03-21T10:00:00",
+        "data_fora_horario": "2027-03-16T20:00:00",
+        "data_livre": "2027-03-17T10:00:00",
+        "data_lotada": "2027-03-18T10:00:00",
+        "data_antecedencia": "2027-03-15T10:00:00",
+        "data_proxima": "2027-03-19T10:00:00"
+      }
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_medpro",
+      "name": "Autenticação",
+      "metaSortKey": 1,
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_001",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login correto → 200",
+      "method": "POST",
+      "url": "{{ base_url }}/login",
+      "metaSortKey": 2,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"jean.oliveira@medpro.com\",\n  \"senha\": \"medPro@123\"\n}"
+      },
+      "authentication": {},
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('token', corpo.token);\n}"
+    },
+    {
+      "_id": "req_002",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login com senha errada → 401",
+      "method": "POST",
+      "url": "{{ base_url }}/login",
+      "metaSortKey": 3,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"jean.oliveira@medpro.com\",\n  \"senha\": \"errada\"\n}"
+      },
+      "authentication": {},
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_003",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login com usuário inexistente → 401",
+      "method": "POST",
+      "url": "{{ base_url }}/login",
+      "metaSortKey": 4,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"login\": \"ninguem@medpro.com\",\n  \"senha\": \"errada\"\n}"
+      },
+      "authentication": {},
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_004",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Sem token → 401",
+      "method": "GET",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 5,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_005",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Token adulterado → 401",
+      "method": "GET",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 6,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}x"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "fld_medicos",
+      "_type": "request_group",
+      "parentId": "wrk_medpro",
+      "name": "Médicos",
+      "metaSortKey": 7,
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_006",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Cadastrar médico → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 8,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Médico Teste 1\",\n  \"email\": \"medico1.{{ sufixo }}@medpro.com\",\n  \"telefone\": \"16999990000\",\n  \"crm\": \"1{{ sufixo }}\",\n  \"especialidade\": \"CARDIOLOGIA\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_medico', corpo.id);\n  insomnia.baseEnvironment.set('email_medico', corpo.email);\n}"
+    },
+    {
+      "_id": "req_007",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Cadastrar médico que será excluído → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 9,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Médico Teste 2\",\n  \"email\": \"medico2.{{ sufixo }}@medpro.com\",\n  \"telefone\": \"16999990000\",\n  \"crm\": \"2{{ sufixo }}\",\n  \"especialidade\": \"ORTOPEDIA\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_medico_inativo', corpo.id);\n}"
+    },
+    {
+      "_id": "req_008",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Cadastrar segundo médico → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 10,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Médico Teste 3\",\n  \"email\": \"medico3.{{ sufixo }}@medpro.com\",\n  \"telefone\": \"16999990000\",\n  \"crm\": \"3{{ sufixo }}\",\n  \"especialidade\": \"DERMATOLOGIA\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_medico_2', corpo.id);\n}"
+    },
+    {
+      "_id": "req_009",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Listar médicos → 200",
+      "method": "GET",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 11,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_010",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Detalhar médico → 200",
+      "method": "GET",
+      "url": "{{ base_url }}/medicos/{{ id_medico }}",
+      "metaSortKey": 12,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_011",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Atualizar médico → 200",
+      "method": "PUT",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 13,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": {{ id_medico }},\n  \"telefone\": \"16977776666\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_012",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Dados inválidos → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 14,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"\",\n  \"email\": \"x\",\n  \"crm\": \"1\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_013",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "E-mail duplicado → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/medicos",
+      "metaSortKey": 15,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Médico Teste 9\",\n  \"email\": \"{{ email_medico }}\",\n  \"telefone\": \"16999990000\",\n  \"crm\": \"9{{ sufixo }}\",\n  \"especialidade\": \"CARDIOLOGIA\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_014",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Médico inexistente → 404",
+      "method": "GET",
+      "url": "{{ base_url }}/medicos/999999",
+      "metaSortKey": 16,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_015",
+      "_type": "request",
+      "parentId": "fld_medicos",
+      "name": "Excluir médico (lógica) → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/medicos/{{ id_medico_inativo }}",
+      "metaSortKey": 17,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "fld_pacientes",
+      "_type": "request_group",
+      "parentId": "wrk_medpro",
+      "name": "Pacientes",
+      "metaSortKey": 18,
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_016",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Cadastrar paciente → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 19,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Paciente Teste 1\",\n  \"email\": \"paciente1.{{ sufixo }}@email.com\",\n  \"telefone\": \"16988880000\",\n  \"cpf\": \"100000{{ sufixo }}\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_paciente', corpo.id);\n  insomnia.baseEnvironment.set('email_paciente', corpo.email);\n}"
+    },
+    {
+      "_id": "req_017",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Cadastrar paciente que será excluído → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 20,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Paciente Teste 2\",\n  \"email\": \"paciente2.{{ sufixo }}@email.com\",\n  \"telefone\": \"16988880000\",\n  \"cpf\": \"200000{{ sufixo }}\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_paciente_inativo', corpo.id);\n}"
+    },
+    {
+      "_id": "req_018",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Cadastrar segundo paciente → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 21,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Paciente Teste 3\",\n  \"email\": \"paciente3.{{ sufixo }}@email.com\",\n  \"telefone\": \"16988880000\",\n  \"cpf\": \"300000{{ sufixo }}\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_paciente_2', corpo.id);\n}"
+    },
+    {
+      "_id": "req_019",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Cadastrar terceiro paciente → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 22,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Paciente Teste 4\",\n  \"email\": \"paciente4.{{ sufixo }}@email.com\",\n  \"telefone\": \"16988880000\",\n  \"cpf\": \"400000{{ sufixo }}\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "insomnia.baseEnvironment.set('sufixo', String(Date.now()).slice(-5));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_paciente_3', corpo.id);\n}"
+    },
+    {
+      "_id": "req_020",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Listar pacientes → 200",
+      "method": "GET",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 23,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_021",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Detalhar paciente → 200",
+      "method": "GET",
+      "url": "{{ base_url }}/pacientes/{{ id_paciente }}",
+      "metaSortKey": 24,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_022",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Atualizar paciente → 200",
+      "method": "PUT",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 25,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": {{ id_paciente }},\n  \"telefone\": \"16955554444\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_023",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Dados inválidos → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 26,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"\",\n  \"cpf\": \"123\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_024",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "E-mail duplicado → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/pacientes",
+      "metaSortKey": 27,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Paciente Teste 9\",\n  \"email\": \"{{ email_paciente }}\",\n  \"telefone\": \"16988880000\",\n  \"cpf\": \"900000{{ sufixo }}\",\n  \"endereco\": {\n    \"logradouro\": \"Rua São João\",\n    \"numero\": \"10\",\n    \"complemento\": \"\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"São Carlos\",\n    \"uf\": \"SP\",\n    \"cep\": \"13560000\"\n  }\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_025",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Paciente inexistente → 404",
+      "method": "GET",
+      "url": "{{ base_url }}/pacientes/999999",
+      "metaSortKey": 28,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_026",
+      "_type": "request",
+      "parentId": "fld_pacientes",
+      "name": "Excluir paciente (lógica) → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/pacientes/{{ id_paciente_inativo }}",
+      "metaSortKey": 29,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "fld_consultas",
+      "_type": "request_group",
+      "parentId": "wrk_medpro",
+      "name": "Consultas",
+      "metaSortKey": 30,
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_027",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Agendar com médico → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 31,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente }},\n  \"idMedico\": {{ id_medico }},\n  \"data\": \"{{ data_consulta }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_consulta', corpo.id);\n}"
+    },
+    {
+      "_id": "req_028",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Agendar sem médico (sorteio) → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 32,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_2 }},\n  \"data\": \"{{ data_consulta }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_029",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: domingo → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 33,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"data\": \"{{ data_domingo }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_030",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: fora do horário → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 34,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"data\": \"{{ data_fora_horario }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_031",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: antecedência de 30 min → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 35,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"data\": \"{{ data_antecedencia }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "const formatar = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);\ninsomnia.baseEnvironment.set('data_antecedencia', formatar(new Date(Date.now() + 10 * 60000)));",
+      "description": "Usa a data de agora + 10 minutos. Fora do horário da clínica, a resposta é 400 pela regra de horário de funcionamento."
+    },
+    {
+      "_id": "req_032",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: paciente já tem consulta no dia → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 36,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente }},\n  \"data\": \"{{ data_mesmo_dia }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_033",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: médico ocupado no horário → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 37,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"idMedico\": {{ id_medico }},\n  \"data\": \"{{ data_consulta }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_034",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: paciente inativo → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 38,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_inativo }},\n  \"idMedico\": {{ id_medico }},\n  \"data\": \"{{ data_livre }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_035",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: médico inativo → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 39,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"idMedico\": {{ id_medico_inativo }},\n  \"data\": \"{{ data_livre }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_036",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Data no passado → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 40,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": 1,\n  \"data\": \"2020-01-06T10:00:00\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_037",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Agendar para menos de 24h → 201",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 41,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_3 }},\n  \"idMedico\": {{ id_medico_2 }},\n  \"data\": \"{{ data_proxima }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "preRequestScript": "const formatar = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);\nconst d = new Date(Date.now() + 40 * 60000);\nd.setMinutes(60, 0, 0);\nif (d.getHours() < 7) d.setHours(7);\nif (d.getHours() > 18) { d.setDate(d.getDate() + 1); d.setHours(7); }\nif (d.getDay() === 0) { d.setDate(d.getDate() + 1); d.setHours(7); }\ninsomnia.baseEnvironment.set('data_proxima', formatar(d));",
+      "afterResponseScript": "if (insomnia.response.code === 201 || insomnia.response.code === 200) {\n  const corpo = insomnia.response.json();\n  insomnia.baseEnvironment.set('id_consulta_proxima', corpo.id);\n}",
+      "description": "Escolhe o próximo horário válido. No sábado à noite o próximo horário fica a mais de 24h e o teste seguinte de cancelamento retorna 204."
+    },
+    {
+      "_id": "req_038",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Cancelar com motivo → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 42,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idConsulta\": {{ id_consulta }},\n  \"motivo\": \"PACIENTE_DESISTIU\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_039",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: consulta já cancelada → 400",
+      "method": "DELETE",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 43,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idConsulta\": {{ id_consulta }},\n  \"motivo\": \"OUTROS\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_040",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: cancelar com menos de 24h → 400",
+      "method": "DELETE",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 44,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idConsulta\": {{ id_consulta_proxima }},\n  \"motivo\": \"MEDICO_CANCELOU\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_041",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Cancelar sem motivo → 400",
+      "method": "DELETE",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 45,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idConsulta\": {{ id_consulta }}\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_042",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Listar consultas → 200",
+      "method": "GET",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 46,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_043",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Listar consultas sem token → 401",
+      "method": "GET",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 47,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {},
+      "created": 1796900000000,
+      "modified": 1796900000000
+    },
+    {
+      "_id": "req_044",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Preparar: excluir médico → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/medicos/{{ id_medico }}",
+      "metaSortKey": 48,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
+    },
+    {
+      "_id": "req_045",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Preparar: excluir segundo médico → 204",
+      "method": "DELETE",
+      "url": "{{ base_url }}/medicos/{{ id_medico_2 }}",
+      "metaSortKey": 49,
+      "parameters": [],
+      "headers": [],
+      "body": {},
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
+    },
+    {
+      "_id": "req_046",
+      "_type": "request",
+      "parentId": "fld_consultas",
+      "name": "Regra: nenhum médico disponível → 400",
+      "method": "POST",
+      "url": "{{ base_url }}/consultas",
+      "metaSortKey": 50,
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"idPaciente\": {{ id_paciente_2 }},\n  \"data\": \"{{ data_lotada }}\"\n}"
+      },
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "created": 1796900000000,
+      "modified": 1796900000000,
+      "description": "Preparação do teste \"nenhum médico disponível\". Vale para um banco sem outros médicos ativos."
+    }
+  ]
+}
