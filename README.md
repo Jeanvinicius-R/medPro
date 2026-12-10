@@ -2,8 +2,8 @@
 
 API REST de uma clínica médica: cadastro de médicos e pacientes, agendamento e cancelamento de consultas, com autenticação por token JWT. Projeto da disciplina de Aplicações Web (ADS).
 
-- **Repositório no GitHub:** _preencher_
-- **API no Render:** _preencher_
+- **Repositório no GitHub:** https://github.com/Jeanvinicius-R/medPro
+- **API no Render:** https://medpro-1tu6.onrender.com
 
 ## Tecnologias
 
@@ -272,12 +272,12 @@ Observações:
 ### Como testar depois do deploy
 
 ```bash
-curl -X POST https://SEU-SERVICO.onrender.com/login \
+curl -X POST https://medpro-1tu6.onrender.com/login \
   -H "Content-Type: application/json" \
   -d '{"login":"jean.oliveira@medpro.com","senha":"medPro@123"}'
 ```
 
 A resposta é um token. Sem ele, `GET /medicos` retorna 401; com `Authorization: Bearer <token>`, retorna 200.
-No Insomnia, troque `base_url` no Base Environment pela URL do Render.
+No Insomnia, troque `base_url` no Base Environment por `https://medpro-1tu6.onrender.com`.
 
 Atenção: nos planos gratuitos, o serviço hiberna sem uso (a primeira requisição demora) e o banco tem prazo de validade. Confira as condições atuais no painel antes da avaliação.
