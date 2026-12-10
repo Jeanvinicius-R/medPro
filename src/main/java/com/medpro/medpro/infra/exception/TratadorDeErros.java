@@ -6,8 +6,10 @@ import jakarta.persistence.EntityNotFoundException;
 import org.hibernate.ObjectNotFoundException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -28,6 +30,12 @@ public class TratadorDeErros {
     @ExceptionHandler({EntityNotFoundException.class, ObjectNotFoundException.class})
     public ResponseEntity<Void> tratarErro404() {
         return ResponseEntity.notFound().build();
+    }
+
+    // Mesma mensagem para usuário inexistente e senha errada
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<DadosErro> tratarErroAutenticacao() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new DadosErro("Login ou senha inválidos"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
