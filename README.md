@@ -266,6 +266,9 @@ Observações:
    | `DB_USER` | `USUARIO` |
    | `DB_PASSWORD` | `SENHA` |
    | `JWT_SECRET` | um valor longo e aleatório, diferente do padrão (ex.: saída de `openssl rand -base64 48`) |
+   | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75 -XX:+UseSerialGC -XX:TieredStopAtLevel=1` |
+
+   `JAVA_TOOL_OPTIONS` é necessária no plano Free: sem ela o deploy travava na inicialização por falta de memória; com ela a aplicação sobe em cerca de 60 s.
 
 4. Clique em *Deploy*. Na primeira subida, o Flyway cria as tabelas e o usuário de teste. O deploy deu certo quando o log mostrar `Started MedproApplication`.
 
