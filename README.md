@@ -236,7 +236,7 @@ As regras de agendamento são conferidas pela aplicação, sem trava nem restri�
 ## Testar com o Insomnia
 
 1. *Import* > arquivo [`insomnia/MedPro.json`](insomnia/MedPro.json).
-2. No *Base Environment*, ajuste `base_url` se não for `http://localhost:8080`.
+2. Para a API local, use o *Base Environment* (`http://localhost:8080`). Para a API publicada, selecione o ambiente **Render**.
 3. Execute **Login correto** primeiro. Um script grava o `token` no ambiente; se isso não acontecer, copie o token da resposta para a variável `token`.
 4. Execute as pastas e as requisições na ordem em que aparecem. O número no nome é o status esperado.
 
@@ -278,6 +278,6 @@ curl -X POST https://medpro-1tu6.onrender.com/login \
 ```
 
 A resposta é um token. Sem ele, `GET /medicos` retorna 401; com `Authorization: Bearer <token>`, retorna 200.
-No Insomnia, troque `base_url` no Base Environment por `https://medpro-1tu6.onrender.com`.
+No Insomnia, selecione o ambiente **Render** e faça o login de novo, porque o token local não vale na API publicada.
 
 Atenção: nos planos gratuitos, o serviço hiberna sem uso (a primeira requisição demora) e o banco tem prazo de validade. Confira as condições atuais no painel antes da avaliação.
