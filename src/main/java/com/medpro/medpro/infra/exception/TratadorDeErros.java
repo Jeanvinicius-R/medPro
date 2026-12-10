@@ -44,6 +44,11 @@ public class TratadorDeErros {
         return ResponseEntity.badRequest().body(erros);
     }
 
+    @ExceptionHandler(ValidacaoException.class)
+    public ResponseEntity<DadosErro> tratarErroRegraDeNegocio(ValidacaoException ex) {
+        return ResponseEntity.badRequest().body(new DadosErro(ex.getMessage()));
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<DadosErro> tratarCorpoInvalido() {
         return ResponseEntity.badRequest().body(new DadosErro("Corpo da requisição inválido"));
